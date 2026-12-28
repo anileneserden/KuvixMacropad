@@ -1,0 +1,53 @@
+name: Build Kuvix MacroPad
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y libxcb-cursor0
+      - run: pip install pyinstaller pyserial pynput PyQt6
+      - run: pyinstaller --noconfirm --onefile --windowed --name kuvix-macropad --add-data "assets/icon.png:." --distpath dist/linux src/main_linux.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-bin
+          path: dist/linux/kuvix-macropad
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyinstaller pyserial pynput PyQt6
+      - run: pyinstaller --noconfirm --onefile --windowed --name KuvixMacroPadStudio --add-data "assets/icon.png;." --distpath dist/windows src/main_win.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-bin
+          path: dist/windows/KuvixMacroPadStudio.exe
+
+  release:
+    needs: [build-linux, build-windows]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/linux-bin/kuvix-macropad
+            artifacts/windows-bin/KuvixMacroPadStudio.exe
