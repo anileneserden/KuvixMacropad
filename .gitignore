@@ -4,4 +4,5 @@ dist/
 __pycache__/
 *.pyc
 kuvix-macropad.spec
-*.txtKuvixMacroPadStudio.spec
+KuvixMacroPadStudio.spec
+*.txt
