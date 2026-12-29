@@ -1,0 +1,38 @@
+# Maintainer: Anil Enes Erden
+pkgname=kuvix-macropad-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Kuvix MacroPad Studio - Pro Micro Serial Remapper & Wayland ydotool Macro Engine"
+arch=('x86_64')
+url="https://github.com/anileneserden/KuvixMacropad"
+license=('MIT')
+depends=('ydotool')
+optdepends=('wl-clipboard: Wayland clipboard support' 'wtype: Wayland text typing fallback')
+provides=('kuvix-macropad')
+conflicts=('kuvix-macropad')
+source=("kuvix-macropad::file://${startdir}/../../dist/linux/kuvix-macropad"
+        "icon.png::file://${startdir}/../../assets/icon.png"
+        "99-kuvix-macropad.rules")
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+    install -Dm755 "$srcdir/kuvix-macropad" "$pkgdir/usr/bin/kuvix-macropad"
+    install -Dm644 "$srcdir/icon.png" "$pkgdir/usr/share/pixmaps/kuvix-macropad.png"
+
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/kuvix-macropad.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Kuvix MacroPad Studio
+Comment=Pro Micro Serial Remapper & Wayland ydotool Macro Engine
+Exec=/usr/bin/kuvix-macropad
+Icon=kuvix-macropad
+Terminal=false
+Categories=Utility;System;
+StartupNotify=true
+EOF
+
+    if [ -f "$srcdir/99-kuvix-macropad.rules" ]; then
+        install -Dm644 "$srcdir/99-kuvix-macropad.rules" "$pkgdir/usr/lib/udev/rules.d/99-kuvix-macropad.rules"
+    fi
+}
