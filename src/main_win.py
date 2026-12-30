@@ -64,6 +64,10 @@ QMainWindow, QDialog {
     font-size: 13px;
 }
 
+QLabel {
+    color: #ffffff;
+}
+
 QFrame#Card, QFrame#HeaderCard {
     background-color: #161b22;
     border: 1px solid #262f3b;
@@ -161,7 +165,7 @@ QLabel#FileLabel {
 
 QComboBox, QLineEdit, QSpinBox {
     background-color: #0d1117;
-    color: #e6edf3;
+    color: #ffffff;
     border: 1px solid #30363d;
     border-radius: 6px;
     padding: 6px 9px;
@@ -188,6 +192,28 @@ QComboBox::down-arrow {
     border-left: 5px solid transparent;
     border-right: 5px solid transparent;
     border-top: 6px solid #8b949e;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #161b22;
+    color: #ffffff;
+    border: 1px solid #363d47;
+    selection-background-color: #1f6feb;
+    selection-color: #ffffff;
+    outline: none;
+}
+
+QComboBox QAbstractItemView::item {
+    background-color: #161b22;
+    color: #ffffff;
+    padding: 6px 10px;
+    min-height: 24px;
+}
+
+QComboBox QAbstractItemView::item:hover,
+QComboBox QAbstractItemView::item:selected {
+    background-color: #1f6feb;
+    color: #ffffff;
 }
 
 QPushButton {
@@ -230,7 +256,7 @@ QPushButton#DangerBtn:hover {
 
 QCheckBox {
     spacing: 7px;
-    color: #e6edf3;
+    color: #ffffff;
 }
 
 QCheckBox::indicator {
