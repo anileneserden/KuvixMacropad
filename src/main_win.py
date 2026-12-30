@@ -34,6 +34,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from common_ui import APP_VERSION, attach_help_menu
+
 BASE_DIR = Path(__file__).resolve().parent
 
 
@@ -280,6 +282,26 @@ QListWidget, QTextEdit {
     padding: 6px;
     font-family: "Cascadia Code", "Consolas", monospace;
     font-size: 12px;
+}
+
+QMenuBar {
+    background-color: #161b22;
+    color: #e6edf3;
+    border-bottom: 1px solid #262f3b;
+}
+
+QMenuBar::item:selected {
+    background-color: #21262d;
+}
+
+QMenu {
+    background-color: #161b22;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+}
+
+QMenu::item:selected {
+    background-color: #1f6feb;
 }
 """
 
@@ -690,6 +712,7 @@ class KuvixMacroPadWindow(QMainWindow):
         self._tray_notified = False
 
         self._build_ui()
+        attach_help_menu(self, platform_label="Windows x64")
         self._load_config()
         self._refresh_ports()
         self._init_tray()

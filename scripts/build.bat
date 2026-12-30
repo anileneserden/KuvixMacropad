@@ -11,7 +11,7 @@ if not exist "assets\icon.ico" (
 if exist "build\windows" rmdir /s /q "build\windows"
 if exist "KuvixMacroPadStudio.spec" del /q "KuvixMacroPadStudio.spec"
 
-python -m PyInstaller --clean --noconfirm --onefile --windowed --name KuvixMacroPadStudio --icon "assets\icon.ico" --add-data "assets\icon.png;." --add-data "assets\icon.ico;." --distpath "dist\windows" --workpath "build\windows" src\main_win.py
+python -m PyInstaller --clean --noconfirm --onefile --windowed --name KuvixMacroPadStudio --icon "assets\icon.ico" --add-data "assets\icon.png;." --add-data "assets\icon.ico;." --distpath "dist" --workpath "build\windows" src\main_win.py
 
 if errorlevel 1 (
     echo [HATA] Derleme basarisiz oldu.
