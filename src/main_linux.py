@@ -34,6 +34,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from common_ui import APP_VERSION, attach_help_menu
+
 BASE_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = BASE_DIR / "keymap.json"
 MACROS_DIR = BASE_DIR / "macros"
@@ -255,6 +257,27 @@ QListWidget, QTextEdit {
     font-family: "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", monospace;
     font-size: 12px;
 }
+
+QMenuBar {
+    background-color: #161b22;
+    color: #e6edf3;
+    border-bottom: 1px solid #262f3b;
+}
+
+QMenuBar::item:selected {
+    background-color: #21262d;
+}
+
+QMenu {
+    background-color: #161b22;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+}
+
+QMenu::item:selected {
+    background-color: #1f6feb;
+}
+
 """
 
 SPECIAL_KEYS = {
@@ -670,6 +693,7 @@ class KuvixMacroPadWindow(QMainWindow):
         self.rows = {}
 
         self._build_ui()
+        attach_help_menu(self, platform_label="Linux x64")
         self._load_config()
         self._refresh_ports()
         self._update_socket_indicator()
@@ -943,9 +967,23 @@ class KuvixMacroPadWindow(QMainWindow):
             self.rows[btn_id].set_pressed(False)
 
     def _paste_text(self, text: str):
-        text = text.strip()
         if not text:
             self._log("Text boş, atlandı.")
+            return
+
+        # Tek boşluk ise doğrudan space tuşu gönder
+        if text == " ":
+            session_type = os.environ.get("XDG_SESSION_TYPE", "").strip().lower()
+            if session_type == "wayland" and shutil.which("ydotool"):
+                if self._ydotool_key_event("space", 1):
+                    time.sleep(0.02)
+                    self._ydotool_key_event("space", 0)
+                    self._log("Space -> ydotool ile gönderildi")
+                    return
+            self.keyboard.press(Key.space)
+            time.sleep(0.02)
+            self.keyboard.release(Key.space)
+            self._log("Space -> pynput ile gönderildi")
             return
 
         app = QApplication.instance()
@@ -958,13 +996,13 @@ class KuvixMacroPadWindow(QMainWindow):
         if session_type == "wayland":
             if shutil.which("wl-copy"):
                 try:
-                    subprocess.run(["wl-copy", text], check=True)
+                    subprocess.run(["wl-copy", "--", text], check=True)
                 except Exception as exc:
                     self._log(f"wl-copy hatası: {exc}")
 
             if shutil.which("wtype"):
                 try:
-                    subprocess.run(["wtype", text], check=True)
+                    subprocess.run(["wtype", "--", text], check=True)
                     self._log("Text -> wtype ile yazıldı")
                     return
                 except Exception as exc:

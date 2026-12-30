@@ -1,42 +1,22 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal
 
 cd /d "%~dp0\.."
 
-where python >nul 2>nul
-if errorlevel 1 (
-    echo [HATA] Python bulunamadi.
+if not exist "assets\icon.ico" (
+    echo [HATA] assets\icon.ico bulunamadi.
     exit /b 1
 )
 
-python -m PyInstaller --version >nul 2>nul
-if errorlevel 1 (
-    echo [HATA] PyInstaller kurulu degil. Kurmak icin: pip install pyinstaller
-    exit /b 1
-)
+if exist "build\windows" rmdir /s /q "build\windows"
+if exist "KuvixMacroPadStudio.spec" del /q "KuvixMacroPadStudio.spec"
 
-set "ICON_ARG="
-if exist "assets\icon.ico" (
-    set "ICON_ARG=--icon assets\icon.ico"
-)
-
-set "DATA_ARG="
-if exist "assets" (
-    set "DATA_ARG=--add-data assets;assets"
-)
-
-echo [BILGI] KuvixMacroPadStudio derleniyor...
-python -m PyInstaller --noconfirm --clean --onefile --windowed ^
-    --name "KuvixMacroPadStudio" ^
-    --paths "src" ^
-    %ICON_ARG% ^
-    %DATA_ARG% ^
-    "src\main_win.py"
+python -m PyInstaller --clean --noconfirm --onefile --windowed --name KuvixMacroPadStudio --icon "assets\icon.ico" --add-data "assets\icon.png;." --add-data "assets\icon.ico;." --distpath "dist\windows" --workpath "build\windows" src\main_win.py
 
 if errorlevel 1 (
     echo [HATA] Derleme basarisiz oldu.
     exit /b 1
 )
 
-echo [TAMAM] Cikti: dist\KuvixMacroPadStudio.exe
+echo [TAMAM] dist\windows\KuvixMacroPadStudio.exe hazir.
 endlocal

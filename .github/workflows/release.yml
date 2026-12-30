@@ -18,7 +18,7 @@ jobs:
           python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y libxcb-cursor0
       - run: pip install pyinstaller pyserial pynput PyQt6
-      - run: pyinstaller --noconfirm --onefile --windowed --name kuvix-macropad --add-data "assets/icon.png:." --distpath dist/linux src/main_linux.py
+      - run: pyinstaller --noconfirm --onefile --windowed --name kuvix-macropad --paths src --add-data "assets/icon.png:." --distpath dist/linux src/main_linux.py
       - uses: actions/upload-artifact@v4
         with:
           name: linux-bin
@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pyinstaller pyserial pynput PyQt6
-      - run: pyinstaller --noconfirm --onefile --windowed --name KuvixMacroPadStudio --add-data "assets/icon.png;." --distpath dist/windows src/main_win.py
+      - run: pyinstaller --noconfirm --onefile --windowed --name KuvixMacroPadStudio --paths src --icon assets/icon.ico --add-data "assets/icon.png;." --add-data "assets/icon.ico;." --distpath dist/windows src/main_win.py
       - uses: actions/upload-artifact@v4
         with:
           name: windows-bin
